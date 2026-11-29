@@ -1,4 +1,4 @@
+# Devalok's self-hosted Documenso is a private tool. Every page sends noindex;
+# crawling stays allowed so search engines can read that instruction.
 User-agent: *
-Disallow: /sign/
-Disallow: /d/
-Disallow: /embed/
+Allow: /
