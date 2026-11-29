@@ -24,7 +24,7 @@ export const appMetaTags = (title?: MessageDescriptor) => {
     },
     {
       name: 'robots',
-      content: 'index, follow',
+      content: 'noindex, nofollow',
     },
     {
       property: 'og:title',

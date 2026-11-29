@@ -29,9 +29,9 @@ git remote add upstream https://github.com/documenso/documenso.git   # one-time
 git fetch upstream
 git checkout -b chore/upstream-merge-<yymm>
 
-# fork-only delta = workflow guards + this file + the Dockerfile NODE_ENV line.
+# fork-only delta = workflow guards + this file + the Dockerfile NODE_ENV line + the noindex patch.
 # Capture it against the PREVIOUS sync base.
-git diff <previous-sync-base> HEAD -- .github/workflows DEVALOK_FORK_NOTES.md docker/Dockerfile > ../fork-delta.patch
+git diff <previous-sync-base> HEAD -- .github/workflows DEVALOK_FORK_NOTES.md docker/Dockerfile apps/remix/app/utils/meta.ts apps/remix/public/robots.txt > ../fork-delta.patch
 
 # working tree becomes upstream/main exactly (adds, mods AND deletes)
 git read-tree -u --reset upstream/main
@@ -115,6 +115,7 @@ Keep this list short — every entry is a merge conflict waiting to happen. Anyt
 | File | Change | Why |
 |---|---|---|
 | `docker/Dockerfile` | `ENV NODE_ENV="production"` in the **runner** stage | Upstream never sets `NODE_ENV`, so self-hosters run React Router's *development* bundle and `useSecureCookies` (`packages/lib/constants/auth.ts`) stays false — session cookies get no `Secure` flag and no `__Secure-` prefix. **Must be runner-stage only**: as a Railway service variable it also reaches the build, where `npm ci` (installer stage) would omit devDependencies and break `turbo run build`. Worth upstreaming; until then it lives here. |
+| `apps/remix/app/utils/meta.ts` + `apps/remix/public/robots.txt` | App-wide `robots` meta is `noindex, nofollow`; robots.txt is `Allow: /` (upstream's `Disallow: /sign/`, `/d/`, `/embed/` removed) | `sign.devalok.in` is a private signing tool; upstream ships `index, follow`, which put `/signin` in Google under the Devalok name. Crawling stays allowed on purpose: a Disallow would stop Google from ever reading the noindex. DNS is grey-cloud, so no Cloudflare header can do this instead. |
 
 ## Railway deploy
 
